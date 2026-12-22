@@ -1,0 +1,158 @@
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Тренажёр падежей</title>
+<meta name="claude:search" content="A Russian case trainer, entirely in Russian, with random sentences. Type or pick adjective and noun forms, get hints, and open a case table with examples.">
+<style>
+:root{--bg:#f5f3ee;--card:#fff;--ink:#1d2330;--mute:#667;--acc:#3554d1;--ok:#177a45;--no:#b3322b;--line:#ddd8cc;color-scheme:light;box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#14161c;--card:#1e222b;--ink:#eef0f5;--mute:#a4aabb;--acc:#8ea4ff;--ok:#62d394;--no:#ff8b82;--line:#343a48;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#14161c;--card:#1e222b;--ink:#eef0f5;--mute:#a4aabb;--acc:#8ea4ff;--ok:#62d394;--no:#ff8b82;--line:#343a48;color-scheme:dark}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,sans-serif}
+main{max-width:720px;margin:auto;padding:20px 16px}
+h1{margin:0}p{color:var(--mute);margin:4px 0 14px}
+button,select{font:inherit;padding:7px 13px;border-radius:9px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+.go{background:var(--acc);border-color:var(--acc);color:var(--bg)}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:12px 0}
+#card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px;font-size:21px;line-height:2.6}
+input{font:inherit;width:min(15em,100%);border:0;border-bottom:2px solid var(--acc);background:transparent;color:var(--ink);text-align:center}
+#card select{font-size:18px;max-width:100%}.ok,#card select.ok{border-color:var(--ok);color:var(--ok)}input.no,#card select.no{border-color:var(--no);color:var(--no)}
+small{color:var(--mute);font-size:14px}
+button{display:inline-flex;align-items:center;justify-content:center;gap:7px;font-weight:600;border-width:1px 1px 4px;transition:transform .08s,filter .15s}
+button:hover{filter:brightness(1.07)}button:active{transform:translateY(3px);border-bottom-width:1px}
+svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.go{border-color:color-mix(in srgb,var(--acc),#000 30%)}
+#kb{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:10px 6px;margin-top:14px}
+.kr{display:flex;justify-content:center;gap:4px;margin:5px 0}
+#kb button{flex:1;max-width:46px;min-width:0;height:44px;padding:0;background:var(--bg);font-size:18px}
+#kb button.wide{max-width:220px;flex:5}#kb button.del{max-width:70px;flex:2}
+#msg{font-weight:600;min-height:1.6em}
+#card{animation:in .35s ease}@keyframes in{from{opacity:0;transform:translateX(30px)}}
+.ok{animation:pop .45s}@keyframes pop{40%{transform:scale(1.12) translateY(-4px)}}
+.no{animation:shake .4s}@keyframes shake{25%,75%{transform:translateX(-7px)}50%{transform:translateX(7px)}}
+.bit{position:fixed;width:9px;height:14px;pointer-events:none;border-radius:2px;z-index:9}
+dialog{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:16px;width:min(640px,92vw);box-sizing:border-box;padding:16px}
+dialog[open]{animation:in .25s}dialog::backdrop{background:#0008}
+.tw{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:15px}th,td{padding:3px;text-align:center}
+td button{width:100%;padding:6px 4px}td button.sel{background:var(--acc);color:var(--bg)}
+#ex{background:var(--bg);border-radius:10px;padding:12px;margin-top:10px;min-height:3em}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+button.w{display:inline;padding:0 2px;margin:0;border:0;border-radius:5px;background:none;font:inherit;line-height:1.4;font-weight:400}
+button.w:hover,button.w:focus-visible{background:color-mix(in srgb,var(--acc) 22%,transparent)}button.w:active{transform:none}button.w.sel{background:var(--acc);color:var(--bg)}
+button,select,input{touch-action:manipulation}
+@media(max-width:600px){main{padding:12px 10px}h1{font-size:22px}
+.row select{flex:1 1 45%;min-width:0;min-height:44px}
+#card{font-size:19px;padding:14px;line-height:2.4}#card input,#card select{display:block;width:100%;min-height:44px;box-sizing:border-box}
+.acts{display:grid;grid-template-columns:1fr 1fr;position:sticky;bottom:0;background:var(--bg);padding:8px 0 calc(8px + env(safe-area-inset-bottom,0px));z-index:5}
+.acts button{min-height:46px;padding:6px;font-size:14px}#check,#next{grid-column:span 2}
+#kb{padding:6px 2px}.kr{gap:3px}#kb .kr button{height:46px;font-size:17px;border-radius:7px}
+dialog{padding:10px;width:96vw}table{font-size:12px}td button{font-size:12px;padding:8px 2px}}
+</style></head><body><main>
+<h1>Тренажёр падежей</h1>
+<p>Поставьте слова в скобках в правильный падеж (единственное число).</p>
+<div class="row"><select id="cs" aria-label="Падеж"><option value="">Все падежи</option></select><select id="mode" aria-label="Режим"><option value="type">Ввод текста</option><option value="list">Выбор из списка</option></select><select id="len" aria-label="Длина"><option value="2">Длинные (2 пропуска)</option><option value="1">Короткие (1 пропуск)</option></select><button id="help"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.7.4-1 .9-1 1.7M12 17h0"/></svg>Справка</button><b id="score"></b></div>
+<dialog id="dlg"><div class="row" style="justify-content:space-between;margin-top:0"><b>Таблица падежей: нажмите на окончание</b><button id="close" >Закрыть</button></div><div class="tw"><table id="tb"></table></div><div id="ex">Здесь появятся примеры.</div><small>После к, г, х, ж, ш, щ, ч пишется и, а не ы. У одушевлённых слов мужского рода винительный падеж как родительный: нового друга.</small></dialog>
+<div id="card"></div>
+<div id="tr" class="row" aria-live="polite"></div>
+<div class="row acts"><button class="go" id="check"><svg viewBox="0 0 24 24"><path d="M4 12l5 5L20 6"/></svg>Проверить</button><button id="hint"><svg viewBox="0 0 24 24"><path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 13h8a7 7 0 0 0-4-13"/></svg>Подсказка</button><button id="show"><svg viewBox="0 0 24 24"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12"/><circle cx="12" cy="12" r="3"/></svg>Ответ</button><button id="next">Дальше<svg viewBox="0 0 24 24"><path d="M4 12h16M13 5l7 7-7 7"/></svg></button></div>
+<div id="msg" aria-live="polite"></div>
+<div id="kb"></div>
+</main><script>
+const $=i=>document.getElementById(i),pick=a=>a[Math.random()*a.length|0];
+const CASES=['Именительный','Родительный','Дательный','Винительный','Творительный','Предложный'];
+// gender, animate, nom gen dat acc ins pre
+const N=s=>s.split(';').map(x=>{const [g,...f]=x.split(' ');return{g:g[0],f}});
+const cats={
+person:[N('m друг друга другу друга другом друге;m студент студента студенту студента студентом студенте;m врач врача врачу врача врачом враче;m сосед соседа соседу соседа соседом соседе;f подруга подруги подруге подругу подругой подруге;f сестра сестры сестре сестру сестрой сестре;f соседка соседки соседке соседку соседкой соседке;m художник художника художнику художника художником художнике'),'новый старый молодой добрый умный весёлый серьёзный хороший'],
+animal:[N('m кот кота коту кота котом коте;f собака собаки собаке собаку собакой собаке;m медведь медведя медведю медведя медведем медведе;f лошадь лошади лошади лошадь лошадью лошади;f птица птицы птице птицу птицей птице'),'маленький большой белый чёрный красивый смешной'],
+food:[N('m суп супа супу суп супом супе;m борщ борща борщу борщ борщом борще;m пирог пирога пирогу пирог пирогом пироге;f каша каши каше кашу кашей каше;f рыба рыбы рыбе рыбу рыбой рыбе;n яблоко яблока яблоку яблоко яблоком яблоке'),'вкусный горячий свежий большой домашний'],
+thing:[N('f книга книги книге книгу книгой книге;m фильм фильма фильму фильм фильмом фильме;f картина картины картине картину картиной картине;n письмо письма письму письмо письмом письме;m журнал журнала журналу журнал журналом журнале;f песня песни песне песню песней песне;n платье платья платью платье платьем платье'),'новый старый интересный красивый странный хороший синий'],
+tool:[N('f ручка ручки ручке ручку ручкой ручке;m карандаш карандаша карандашу карандаш карандашом карандаше;f ложка ложки ложке ложку ложкой ложке;m нож ножа ножу нож ножом ноже;f кисть кисти кисти кисть кистью кисти'),'новый старый красный деревянный маленький синий'],
+in:[N('f школа школы школе школу школой школе;m музей музея музею музей музеем музее;f библиотека библиотеки библиотеке библиотеку библиотекой библиотеке;m парк парка парку парк парком парке;n кафе кафе кафе кафе кафе кафе;f больница больницы больнице больницу больницей больнице;m магазин магазина магазину магазин магазином магазине'),'новый старый большой маленький городской тихий'],
+on:[N('m завод завода заводу завод заводом заводе;f почта почты почте почту почтой почте;m рынок рынка рынку рынок рынком рынке;m стадион стадиона стадиону стадион стадионом стадионе;f фабрика фабрики фабрике фабрику фабрикой фабрике'),'новый старый большой маленький городской шумный']};
+cats.in[0]=cats.in[0].filter(n=>n.f[0]!=='кафе');
+['person','animal'].forEach(k=>cats[k][0].forEach(n=>n.an=1));
+// case, text before blank, noun category, text after
+const F=s=>s.split('/').map(x=>{const [c,v,k,a]=x.split('|');return{c:+c,v,k,a:a||''}});
+const frames=F(
+'0|видит, что вон там стоит|person/0|знает, что на столе лежит|thing/0|говорит, что в сумке лежит|food/'+
+'1|сидит около|animal/1|идёт домой после работы без|person/1|отдыхает недалеко от|in/1|не может найти|thing|нигде в доме/1|хочет попробовать немного|food/1|стоит у|on/'+
+'2|часто звонит|person/2|с радостью помогает|person/2|покупает еду для прогулки и даёт её|animal/2|медленно идёт к|in/2|пишет длинное сообщение|person/2|радуется, что подарок достался|person/'+
+'3|с удовольствием читает, смотрит или изучает|thing/3|готовит на ужин|food/3|долго фотографирует|animal/3|очень хочет встретить|person/3|после обеда идёт в|in/3|спешит на|on/3|берёт с собой|tool/3|ест|food/'+
+'4|гуляет по городу вместе с|person/4|играет во дворе с|animal/4|работает только|tool/4|очень интересуется|thing/4|стоит прямо перед|in/4|гордится своей дружбой с|person/'+
+'5|много думает о|person/5|рассказывает всем о|animal/5|мечтает о|thing/5|целый день работает в|in/5|проводит выходные на|on/5|долго говорит о|food');
+const subj=['мой брат','моя мама','наш учитель','Анна','Иван','наша бабушка','мой дедушка','Ольга','их сын','твоя тётя','Дмитрий','наша гостья'];
+const when=['Каждое утро','По вечерам','Иногда','Сегодня после обеда','Почти каждый день','В свободное время','Летом','По выходным','Обычно','Время от времени'];
+const join=[', а в это время ',', но ',', и при этом ',', пока ',', хотя '];
+function adj(a,g,an,c){
+ const soft=a==='синий',st=a.slice(0,-2),last=st.slice(-1),stress=a.endsWith('ой'),husk='жшщч'.includes(last),i='кгхжшщч'.includes(last)||soft?'и':'ы';
+ const o=soft||(husk&&!stress)?'е':'о';
+ if(c===3&&g==='m')c=an?1:0;
+ if(g==='f')return st+(c===0?(soft?'яя':'ая'):c===3?(soft?'юю':'ую'):o+'й');
+ if(g==='n'&&(c===0||c===3))return st+o+'е';
+ return [a,st+o+'го',st+o+'му',a,st+i+'м',st+o+'м'][c];
+}
+let blanks=[],right=0,done=0,streak=0,counted,last;
+function clause(used){
+ const c=$('cs').value;
+ let f;do f=pick(frames);while((c!==''&&f.c!==+c)||used.includes(f));used.push(f);
+ const [nouns,adjs]=cats[f.k],n=pick(nouns),a=pick(adjs.split(' '));
+ const s=document.createElement('span'),list=$('mode').value==='list',inp=document.createElement(list?'select':'input');
+ if(list){inp.add(new Option('выберите…',''));[...new Set(CASES.map((_,i)=>adj(a,n.g,n.an,i)+' '+n.f[i]))].sort(()=>Math.random()-.5).forEach(x=>inp.add(new Option(x)))}
+ inp.setAttribute('aria-label','Ответ '+(blanks.length+1));if(!list){inp.autocapitalize='off';inp.spellcheck=false}
+ inp.onfocus=()=>last=inp;inp.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();e.stopPropagation();if(!e.repeat)checked?advance():check()}};
+ inp.oninput=inp.onchange=()=>checked=false;inp.enterKeyHint='go';if(!list&&phone)inp.inputMode=native?'text':'none';
+ blanks.push({inp,c:f.c,ans:adj(a,n.g,n.an,f.c)+' '+n.f[f.c]});
+ const hint=document.createElement('small');hint.textContent=' ('+a+' '+n.f[0]+') ';
+ s.append(f.v+' ',inp,hint,f.a);return s;
+}
+const DICT=Object.fromEntries('видит=sees;что=that;вон=over;там=there;стоит=stands;знает=knows;на=on, at, to;столе=table;лежит=is lying;говорит=says, talks;в=in, to;сумке=bag;сидит=sits;около=near;идёт=is going;домой=home;после=after;работы=work;без=without;отдыхает=is resting;недалеко=not far;от=from;не=not;может=can;найти=to find;нигде=nowhere;доме=house;хочет=wants;попробовать=to try;немного=a little;у=by, at;часто=often;звонит=calls;с=with;радостью=joy;помогает=helps;покупает=buys;еду=food;для=for;прогулки=a walk;и=and;даёт=gives;её=it, her;медленно=slowly;к=toward;пишет=writes;длинное=long;сообщение=message;радуется=is glad;подарок=gift;достался=went to;удовольствием=pleasure;читает=reads;смотрит=watches;или=or;изучает=studies;готовит=cooks;ужин=dinner;долго=for a long time;фотографирует=photographs;очень=very;встретить=to meet;обеда=lunch;спешит=is hurrying;берёт=takes;собой=oneself (с собой: along);ест=eats;гуляет=strolls;по=around, on;городу=town;вместе=together;играет=plays;во=in;дворе=yard;работает=works;только=only;интересуется=is interested in;прямо=right, directly;перед=in front of;гордится=is proud of;своей=own;дружбой=friendship;много=a lot;думает=thinks;о=about;рассказывает=tells;всем=everyone;мечтает=dreams;целый=whole;день=day;проводит=spends;выходные=weekend;мой=my;брат=brother;моя=my;мама=mom;наш=our;учитель=teacher;анна=Anna;иван=Ivan;наша=our;бабушка=grandmother;дедушка=grandfather;ольга=Olga;их=their;сын=son;твоя=your;тётя=aunt;дмитрий=Dmitry;гостья=guest (female);каждое=every;утро=morning;вечерам=evenings;иногда=sometimes;сегодня=today;почти=almost;каждый=every;свободное=free;время=time;летом=in summer;выходным=weekends;обычно=usually;времени=time;а=and, but;это=this;но=but;при=at, with;этом=this (при этом: at the same time);пока=while;хотя=although;друг=friend;студент=student;врач=doctor;сосед=neighbor (male);подруга=friend (female);сестра=sister;соседка=neighbor (female);художник=artist;кот=cat;собака=dog;медведь=bear;лошадь=horse;птица=bird;суп=soup;борщ=borscht;пирог=pie;каша=porridge;рыба=fish;яблоко=apple;книга=book;фильм=film;картина=painting;письмо=letter;журнал=magazine;песня=song;платье=dress;ручка=pen;карандаш=pencil;ложка=spoon;нож=knife;кисть=paintbrush;школа=school;музей=museum;библиотека=library;парк=park;кафе=cafe;больница=hospital;магазин=store;завод=plant, works;почта=post office;рынок=market;стадион=stadium;фабрика=factory;новый=new;старый=old;молодой=young;добрый=kind;умный=smart;весёлый=cheerful;серьёзный=serious;хороший=good;маленький=small;большой=big;белый=white;чёрный=black;красивый=beautiful;смешной=funny;вкусный=tasty;горячий=hot;свежий=fresh;домашний=homemade;интересный=interesting;странный=strange;синий=blue;красный=red;деревянный=wooden;городской=city (adj.);тихий=quiet;шумный=noisy'.split(';').map(x=>x.split('=')));
+function wordify(){
+ const walk=document.createTreeWalker($('card'),NodeFilter.SHOW_TEXT,{acceptNode:t=>t.parentElement.closest('select')?2:1}),nodes=[];while(walk.nextNode())nodes.push(walk.currentNode);
+ nodes.forEach(t=>t.replaceWith(...t.textContent.split(/([А-Яа-яЁё]+)/).map(w=>{const tr=DICT[w.toLowerCase()];if(!tr)return w;const b=document.createElement('button');b.className='w';b.textContent=w;b.onclick=()=>{$('card').querySelectorAll('.w.sel').forEach(x=>x.classList.remove('sel'));b.classList.add('sel');$('tr').textContent=w+' — '+tr};return b})));
+}
+let checked=false,native=false;const phone=matchMedia('(pointer:coarse)').matches;
+function advance(){next();blanks[0].inp.focus()}
+document.addEventListener('keydown',e=>{if(e.key!=='Enter'||!checked||e.repeat||$('dlg').open)return;if(e.target===document.body||e.target.id==='check'){e.preventDefault();advance()}});
+function next(){
+ checked=false;
+ $('tr').textContent='Нажмите на слово, чтобы увидеть перевод.';
+ $('kb').hidden=$('mode').value==='list';
+ blanks=[];counted=0;$('msg').textContent='';
+ $('card').style.animation='none';$('card').offsetWidth;$('card').style.animation='';
+ const card=$('card'),used=[],people=[...subj].sort(()=>Math.random()-.5);
+ card.replaceChildren(pick(when)+' '+people[0]+' ',clause(used));
+ if($('len').value==='2')card.append(pick(join)+people[1]+' ',clause(used));
+ card.append('.');wordify();last=blanks[0].inp;
+}
+const norm=s=>s.toLowerCase().replace(/ё/g,'е').trim().replace(/\s+/g,' ');
+function score(){$('score').textContent='Счёт: '+right+'/'+done+'  Серия: '+streak}
+function party(){
+ if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+ const r=$('check').getBoundingClientRect();
+ for(let i=0;i<40;i++){const d=document.createElement('i');d.className='bit';d.style.cssText=`left:${r.x+r.width/2}px;top:${r.y}px;background:hsl(${Math.random()*360} 85% 58%)`;document.body.append(d);
+ const x=(Math.random()-.5)*360,y=-80-Math.random()*220;
+ d.animate([{transform:'none'},{transform:`translate(${x}px,${y}px) rotate(200deg)`,offset:.5},{transform:`translate(${x*1.3}px,${y+300}px) rotate(500deg)`,opacity:0}],{duration:1100,easing:'ease-out'}).onfinish=()=>d.remove()}
+}
+function check(){
+ if(blanks.some(b=>!b.inp.value.trim())){$('msg').textContent='Сначала заполните все пропуски.';return}
+ let all=true;
+ blanks.forEach(b=>{const ok=norm(b.inp.value)===norm(b.ans);b.inp.className='';b.inp.offsetWidth;b.inp.className=ok?'ok':'no';all=all&&ok});
+ if(!counted){done++;if(all){right++;streak++}else streak=0;counted=1;score()}
+ checked=true;
+ if(all)party();
+ $('msg').textContent=all?'Правильно! Всё верно.':'Исправьте красные ответы или нажмите «Подсказка».';
+}
+$('check').onclick=check;$('next').onclick=next;$('cs').onchange=$('len').onchange=$('mode').onchange=next;
+$('hint').onclick=()=>$('msg').textContent=blanks.map((b,i)=>'Пропуск '+(i+1)+': '+CASES[b.c]).join(' · ');
+$('show').onclick=()=>{if(!counted){done++;streak=0;counted=1;score()}$('msg').textContent=blanks.map(b=>b.ans+' ('+CASES[b.c]+')').join(' · ')};
+CASES.forEach((c,i)=>$('cs').add(new Option(c,i)));
+['йцукенгшщзхъ','фывапролджэ','ячсмитьбюё',' ⌫'].forEach(row=>{const d=document.createElement('div');d.className='kr';for(const ch of row){const b=document.createElement('button');b.textContent=ch===' '?'пробел':ch;if(ch===' ')b.className='wide';if(ch==='⌫'){b.className='del';b.setAttribute('aria-label','Удалить')}b.onmousedown=e=>e.preventDefault();b.onclick=()=>{checked=false;let s=last.selectionStart,e=last.selectionEnd;if(ch==='⌫'){if(s===e)s=Math.max(0,s-1);last.setRangeText('',s,e,'end')}else last.setRangeText(ch,s,e,'end');last.focus()};d.append(b)}$('kb').append(d)});
+const G=['m','n','f'],T=[['-ый, -ий, -ой','-ое, -ее','-ая, -яя'],['-ого, -его','-ого, -его','-ой, -ей'],['-ому, -ему','-ому, -ему','-ой, -ей'],['как Им. или Род.','-ое, -ее','-ую, -юю'],['-ым, -им','-ым, -им','-ой, -ей'],['-ом, -ем','-ом, -ем','-ой, -ей']];
+function examples(c,g){
+ const all=[];Object.values(cats).forEach(([ns,as])=>ns.filter(n=>n.g===g).forEach(n=>all.push([n,pick(as.split(' '))])));
+ $('ex').replaceChildren(CASES[c]+' падеж:',...all.sort(()=>Math.random()-.5).slice(0,4).map(([n,a])=>{const d=document.createElement('div');d.textContent=adj(a,g,n.an,0)+' '+n.f[0]+' → '+adj(a,g,n.an,c)+' '+n.f[c];return d}));
+}
+$('tb').innerHTML='<tr><th></th><th>Мужской</th><th>Средний</th><th>Женский</th></tr>';
+T.forEach((row,c)=>{const tr=$('tb').insertRow();tr.insertCell().textContent=CASES[c].slice(0,4)+'.';row.forEach((e,k)=>{const b=document.createElement('button');b.textContent=e;b.onclick=()=>{$('tb').querySelectorAll('.sel').forEach(y=>y.classList.remove('sel'));b.classList.add('sel');examples(c,G[k])};tr.insertCell().append(b)})});
+if(phone){const t=document.createElement('button');t.textContent='Клавиатура телефона';t.onclick=()=>{native=!native;t.textContent=native?'Клавиатура на экране':'Клавиатура телефона';$('kb').querySelectorAll('.kr').forEach(x=>x.hidden=native);$('card').querySelectorAll('input').forEach(x=>x.inputMode=native?'text':'none');last.blur();last.focus()};$('kb').append(t)}
+$('help').onclick=()=>$('dlg').showModal();$('close').onclick=()=>$('dlg').close();
+score();next();
+</script></body></html>
